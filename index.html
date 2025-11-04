@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SIGTE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0ea5a4;
+      --secondary: #64748b;
+      --bg: #f0f4f8;
+      --card-bg: #ffffff;
+      --text-color: #1e293b;
+      --muted: #6b7280;
+      font-family: 'Inter', sans-serif;
+    }
+    * {box-sizing: border-box;}
+    body {
+      background: var(--bg);
+      color: var(--text-color);
+      margin: 0;
+      padding: 24px;
+    }
+    .container {max-width: 900px; margin: auto;}
+    h1 {font-size: 22px; margin-bottom: 12px; color: var(--primary);}
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      padding: 24px;
+      margin-top: 24px;
+      transition: transform 0.2s;
+    }
+    label {display: block; font-weight: 600; margin-bottom: 6px; margin-top: 12px;}
+    input[type="number"], input[type="text"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px; transition: border 0.2s;
+    }
+    input:focus, select:focus {border-color: var(--primary); outline: none;}
+    .row {display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+    .muted {color: var(--muted); font-size: 13px;}
+    .actions {display: flex; gap: 12px; margin-top: 16px;}
+    button {background: var(--primary); border: none; color: #fff; padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; transition: background 0.2s, transform 0.1s;}
+    button:hover {background: #14b8b4; transform: translateY(-2px);}
+    button.secondary {background: var(--secondary);}
+    button.secondary:hover {background: #475569; transform: translateY(-2px);}
+    .result {background: #f8fafc; border-left: 4px solid var(--primary); padding: 16px; border-radius: 12px; margin-top: 14px; font-size: 14px; display: none;}
+    .checkbox {display:inline-flex;align-items:center;gap:6px;}
+    .inline {display:flex;gap:8px;align-items:center;}
+    @media(max-width:720px){.row{grid-template-columns:1fr}}
+
+    /* Menu de navegação */
+    .tab-menu {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-menu button {
+      flex: 1;
+      text-align: center;
+      border-radius: 12px;
+    }
+    .tab-menu button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-content {display:none;}
+    .tab-content.active {display:block;}
+  </style>
+</head>
+<body>
+  <div class="container" id="appContainer">
+
+    <!-- Menu de navegação -->
+    <div class="tab-menu">
+      <button data-tab="te" class="active">Calculadora TE</button>
+      <button data-tab="fluxo">Assistente de Fluxo</button>
+      <button data-tab="quadro">Quadro Contraturno</button>
+    </div>
+
+    <!-- Conteúdos das abas -->
+
+    <!-- Calculadora TE -->
+    <div class="card tab-content active" id="te">
+      <h1>Calculadora TE — Valor Líquido</h1>
+      <div class="muted">Preencha os dados para calcular o Montante Bruto, valor diário e as deduções.</div>
+
+      <div><label>Km percorrido</label><input id="km" type="number" min="0" step="0.01" /></div>
+      <div class="row">
+        <div><label>Valor por Km (R$)</label><input id="valorKm" type="number" min="0" step="0.01" /></div>
+        <div><label>Quantidade de dias</label><input id="dias" type="number" min="1" step="1" value="1" /></div>
+      </div>
+      <div class="row">
+        <div><label>Empresa optante pelo Simples?</label>
+          <select id="simples"><option value="sim">Sim</option><option value="nao">Não</option></select>
+        </div>
+        <div>
+          <label class="inline">ISS retido? <span class="muted" style="margin-left:8px">(se aplicável)</span></label>
+          <div class="inline" style="margin-top:6px">
+            <label class="checkbox"><input id="issRetido" type="checkbox" /> Retido</label>
+            <input id="issPercent" type="number" min="0" max="100" step="0.01" value="2" style="width:100px" />
+            <span class="muted">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="calcular">Calcular</button>
+        <button id="limpar" class="secondary">Limpar</button>
+      </div>
+      <div id="resultado" class="result"></div>
+    </div>
+
+    <!-- Assistente de Fluxo -->
+    <div class="card tab-content" id="fluxo">
+      <h1>Assistente de Fluxo — O que fazer</h1>
+      <div class="muted">Escolha o status atual e o objetivo; o assistente mostrará os passos.</div>
+      <label>Status atual do processo</label>
+      <select id="status">
+        <option value="Solicitado">Solicitado</option>
+        <option value="Liberada">Liberada</option>
+        <option value="Diligenciada">Diligenciada</option>
+        <option value="Ordenada">Ordenada</option>
+        <option value="Examinada">Examinada</option>
+        <option value="Indeferida">Indeferida</option>
+      </select>
+      <label style="margin-top:8px">Objetivo</label>
+      <select id="objetivo">
+        <option value="alterar">Alterar Empenho/Liquidação</option>
+        <option value="ordenar">Ordenar Processo</option>
+      </select>
+      <div class="actions">
+        <button id="avaliar">Avaliar</button>
+        <button id="limparFluxo" class="secondary">Limpar</button>
+      </div>
+      <div id="fluxoResultado" class="result"></div>
+    </div>
+
+    <!-- Quadro Contraturno -->
+    <div class="card tab-content" id="quadro">
+      <h1>Quadro Contraturno — Média de Km</h1>
+      <div class="muted">Informe os quilômetros percorridos de segunda a sexta e calcule a média diária.</div>
+
+      <div class="row">
+        <div><label>Segunda</label><input id="kmSeg" type="number" min="0" step="0.01" /></div>
+        <div><label>Terça</label><input id="kmTer" type="number" min="0" step="0.01" /></div>
+      </div>
+      <div class="row">
+        <div><label>Quarta</label><input id="kmQua" type="number" min="0" step="0.01" /></div>
+        <div><label>Quinta</label><input id="kmQui" type="number" min="0" step="0.01" /></div>
+      </div>
+      <div><label>Sexta</label><input id="kmSex" type="number" min="0" step="0.01" /></div>
+
+      <div class="actions">
+        <button id="calcularQuadro">Calcular Média</button>
+        <button id="limparQuadro" class="secondary">Limpar</button>
+      </div>
+      <div id="resultadoQuadro" class="result"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const fmt = v => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+    // Menu de navegação
+    document.querySelectorAll('.tab-menu button').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.tab-menu button').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Calculadora TE
+    function calcularTodos(){
+      const km = parseFloat(document.getElementById('km').value)||0;
+      const valorKm = parseFloat(document.getElementById('valorKm').value)||0;
+      const dias = parseInt(document.getElementById('dias').value)||0;
+      const simples = document.getElementById('simples').value==='sim';
+      const issRetido = document.getElementById('issRetido').checked;
+      const issPercent = parseFloat(document.getElementById('issPercent').value)||0;
+      const bruto=(km*valorKm)*dias;
+      const valorDiario = (km*valorKm);
+      let inss=0, ir=0, iss=0;
+      if(!simples){ inss=(bruto*0.3)*0.11; ir=bruto*0.024; }
+      if(issRetido){ iss=bruto*(issPercent/100); }
+      const liquido = bruto - inss - ir - iss;
+      document.getElementById('resultado').innerHTML=`<div><strong>Valor Diário:</strong> R$ ${fmt(valorDiario)}</div><div><strong>Montante Bruto:</strong> R$ ${fmt(bruto)}</div><div><strong>INSS:</strong> R$ ${fmt(inss)} <span class='muted'>(se aplicável)</span></div><div><strong>IR:</strong> R$ ${fmt(ir)} <span class='muted'>(se aplicável)</span></div><div><strong>ISS:</strong> R$ ${fmt(iss)} <span class='muted'>(se aplicável)</span></div><hr/><div><strong>Valor Líquido a pagar:</strong> R$ ${fmt(liquido)}</div>`;
+      document.getElementById('resultado').style.display='block';
+    }
+    document.getElementById('calcular').addEventListener('click', calcularTodos);
+    document.getElementById('limpar').addEventListener('click',()=>{
+      ['km','valorKm','dias'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('dias').value=1;
+      document.getElementById('simples').value='sim';
+      document.getElementById('issRetido').checked=false;
+      document.getElementById('issPercent').value=2;
+      document.getElementById('resultado').style.display='none';
+    });
+
+    // Assistente de Fluxo
+    function avaliarFluxo(){
+      const status=document.getElementById('status').value;
+      const objetivo=document.getElementById('objetivo').value;
+      const out=document.getElementById('fluxoResultado');
+      out.innerHTML='';
+      if(objetivo==='alterar'){
+        if(status==='Indeferida'){out.innerHTML='<strong>Objetivo atingido:</strong> Processo já <em>Indeferida</em>.'}
+        else if(status==='Liberada'||status==='Diligenciada'){out.innerHTML='<strong>Próximo passo:</strong> Solicitar indeferimento ao subsecretário.'}
+        else if(status==='Ordenada'||status==='Examinada'){out.innerHTML='<strong>Fluxo recomendado:</strong> 1) Solicitar diligência à CAGE. 2) Após Diligenciada, solicitar indeferimento.'}
+        else{out.innerHTML='<strong>Fluxo recomendado:</strong> Solicitar diligência se necessário, depois indeferimento.'}
+      }
+      if(objetivo==='ordenar'){
+        if(status==='Liberada'){out.innerHTML='<strong>Objetivo atingido:</strong> Processo já <em>Liberada</em>.'}
+        else if(status==='Solicitado'||status==='Indeferida'){out.innerHTML='<strong>Próximo passo:</strong> Liberar processo para ordenação.'}
+        else if(status==='Diligenciada'){out.innerHTML='<strong>Fluxo recomendado:</strong> 1) Solicitar indeferimento. 2) Liberar. 3) Ordenar.'}
+        else{out.innerHTML='<strong>Observação:</strong> Processo em estado posterior; verifique antes de ordenar.'}
+      }
+      out.style.display='block';
+    }
+    document.getElementById('avaliar').addEventListener('click',avaliarFluxo);
+    document.getElementById('limparFluxo').addEventListener('click',()=>{
+      document.getElementById('status').value='Solicitado';
+      document.getElementById('objetivo').value='alterar';
+      document.getElementById('fluxoResultado').style.display='none';
+    });
+
+    // Quadro Contraturno
+    function calcularQuadro() {
+      const kmSeg = parseFloat(document.getElementById('kmSeg').value) || 0;
+      const kmTer = parseFloat(document.getElementById('kmTer').value) || 0;
+      const kmQua = parseFloat(document.getElementById('kmQua').value) || 0;
+      const kmQui = parseFloat(document.getElementById('kmQui').value) || 0;
+      const kmSex = parseFloat(document.getElementById('kmSex').value) || 0;
+      const media = (kmSeg + kmTer + kmQua + kmQui + kmSex)/5;
+      document.getElementById('resultadoQuadro').innerHTML=`<strong>Média diária:</strong> ${fmt(media)} km`;
+      document.getElementById('resultadoQuadro').style.display='block';
+    }
+    document.getElementById('calcularQuadro').addEventListener('click',calcularQuadro);
+    document.getElementById('limparQuadro').addEventListener('click',()=>{
+      ['kmSeg','kmTer','kmQua','kmQui','kmSex'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('resultadoQuadro').style.display='none';
+    });
+  </script>
+</body>
+</html>
